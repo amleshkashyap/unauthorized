@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101713"><title>Sentinel · Traffic observatory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<aside class="rail"><div class="brand-mark">S</div><div class="rail-rule"></div><button class="rail-icon active" title="Observatory">◉</button><button class="rail-icon" title="Deployments">⌘</button><button class="rail-icon" title="Settings">⚙</button><div class="rail-bottom"><span class="avatar">SA</span></div></aside>
+<main class="shell">
+  <header class="topbar"><div class="crumb"><span>Sentinel</span><b>/</b><strong>Observatory</strong></div><div class="top-actions"><span class="env-pill"><i></i>LOCAL AGENT</span><button id="settingsButton" class="icon-button" aria-label="Connection settings">⚙</button><button id="themeButton" class="icon-button" aria-label="Toggle theme">◐</button><div class="avatar small">SA</div></div></header>
+  <section class="page-head"><div><div class="eyebrow"><span class="pulse"></span> LIVE TELEMETRY</div><h1>Traffic observatory</h1><p>A clear view of authenticated traffic arriving across your deployment.</p></div><div class="head-right"><div class="last-updated">UPDATED <span id="updatedAt">—</span></div><button class="button secondary" id="exportButton">↧ <span>Export CSV</span></button><button class="button primary" id="refreshButton">↻ <span>Refresh feed</span></button></div></section>
+  <section class="metrics" aria-label="Traffic summary">
+    <article class="metric-card"><div class="metric-top"><span>EVENTS CAPTURED</span><span class="metric-symbol green">↗</span></div><div class="metric-value" id="receivedCount">—</div><div class="metric-foot"><span class="green-dot"></span><span>All time on this agent</span></div><div class="sparkline" aria-hidden="true"><svg viewBox="0 0 240 38" preserveAspectRatio="none"><path d="M0 29 C18 27 20 12 38 19 S62 34 78 20 S100 22 115 12 S138 23 153 14 S178 27 194 13 S220 17 240 5"/></svg></div></article>
+    <article class="metric-card"><div class="metric-top"><span>EVENTS RETAINED</span><span class="metric-symbol blue">▤</span></div><div class="metric-value" id="retainedCount">—</div><div class="metric-foot"><span class="muted-dot"></span><span>In the local rolling buffer</span></div></article>
+    <article class="metric-card"><div class="metric-top"><span>EVENTS EVICTED</span><span class="metric-symbol amber">⌁</span></div><div class="metric-value" id="droppedCount">—</div><div class="metric-foot"><span class="muted-dot"></span><span>Older than the retention window</span></div></article>
+    <article class="metric-card deployment-card"><div class="metric-top"><span>ENFORCEMENT MODE</span><span class="mode-tag" id="modeTag">PASSIVE</span></div><div class="deploy-name"><span class="deploy-icon">◉</span><span id="deploymentMode">Observe only</span></div><div class="metric-foot"><span class="green-dot"></span><span id="enforcementStatus">Decision engine is not configured</span></div></article>
+  </section>
+  <section class="feed-panel">
+    <div class="feed-heading"><div><div class="panel-title">Incoming requests <span class="count-badge" id="visibleCount">0</span></div><div class="panel-subtitle">Captured after application authentication</div></div><div class="feed-tools"><label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Filter IP, path, method…"></label><select id="methodFilter" aria-label="Filter by method"><option value="all">All methods</option><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option><option>PATCH</option></select><button id="liveButton" class="live-control"><i></i><span>Live</span></button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>TIME</th><th>SOURCE</th><th>DESTINATION</th><th>REQUEST</th><th>PACKET</th><th>AUTHORIZATION</th><th>DEPLOYMENT</th><th></th></tr></thead><tbody id="eventRows"></tbody></table><div id="emptyState" class="empty-state"><div class="empty-icon">⌁</div><strong>Waiting for traffic</strong><p>When an authenticated application reports an event, it will appear here.</p><code>POST /api/events</code></div></div>
+    <footer class="table-footer"><span id="footerStatus">Connecting to local agent…</span><div><span class="storage-dot"></span> Rolling buffer · <span id="retentionLabel">20,000</span> events</div><div class="pagination"><button disabled>‹</button><span>1</span><button disabled>›</button></div></footer>
+  </section>
+  <footer class="app-footer"><span>Sentinel <b>0.1.0</b></span><span>BUILT FOR OBSERVABILITY · ENFORCEMENT DISABLED</span></footer>
+</main>
+<div id="connectModal" class="modal-backdrop hidden"><section class="modal"><button id="closeModal" class="modal-close">×</button><div class="eyebrow">AGENT CONNECTION</div><h2>Connect to your agent</h2><p>Paste the shared agent key. It stays in this browser and is sent only to the local Sentinel API.</p><label>Agent API key<input id="apiKeyInput" type="password" autocomplete="off" placeholder="SENTINEL_API_KEY"></label><div class="modal-actions"><button id="saveKey" class="button primary">Save connection</button></div><small>Use HTTPS when exposing this service beyond localhost. Keys are never written to the event store.</small></section></div>
+<script src="/app.js"></script>
+</body></html>

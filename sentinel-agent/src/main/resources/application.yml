@@ -1,0 +1,32 @@
+server:
+  port: ${SENTINEL_PORT:9417}
+  address: ${SENTINEL_BIND:127.0.0.1}
+  shutdown: graceful
+spring:
+  application:
+    name: sentinel-agent
+management:
+  server:
+    port: ${SENTINEL_MANAGEMENT_PORT:9418}
+    address: ${SENTINEL_MANAGEMENT_BIND:127.0.0.1}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+sentinel:
+  agent:
+    api-key: ${SENTINEL_API_KEY:local-dev-change-me}
+    retention: ${SENTINEL_RETENTION:20000}
+  deployment:
+    mode: ${SENTINEL_DEPLOYMENT_MODE:observe-only}
+    enforcement-enabled: ${SENTINEL_ENFORCEMENT_ENABLED:false}
+    webhook-url: ${SENTINEL_ENFORCEMENT_WEBHOOK:}
+    webhook-token: ${SENTINEL_ENFORCEMENT_TOKEN:}
+    nftables:
+      family: ${SENTINEL_NFT_FAMILY:inet}
+      table: ${SENTINEL_NFT_TABLE:sentinel}
+      set: ${SENTINEL_NFT_SET:blocked_ips}
