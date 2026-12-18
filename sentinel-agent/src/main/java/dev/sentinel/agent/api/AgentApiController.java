@@ -28,34 +28,71 @@ public class AgentApiController {
     private final String deploymentMode;
     private final boolean enforcementEnabled;
     private final int capacity;
-    public AgentApiController(EventStore store, EventIngestService ingest, @Value("${sentinel.agent.api-key}") String expectedKey,
-                              @Value("${sentinel.deployment.mode:observe-only}") String deploymentMode,
-                              @Value("${sentinel.deployment.enforcement-enabled:false}") boolean enforcementEnabled,
-                              @Value("${sentinel.agent.retention:20000}") int capacity) {
-        this.store = store; this.ingest=ingest; this.expectedKey = expectedKey; this.deploymentMode=deploymentMode; this.enforcementEnabled=enforcementEnabled; this.capacity=capacity;
+    public AgentApiController(
+            EventStore store,
+            EventIngestService ingest,
+            @Value("${sentinel.agent.api-key}") String expectedKey,
+            @Value("${sentinel.deployment.mode:observe-only}") String deploymentMode,
+            @Value("${sentinel.deployment.enforcement-enabled:false}") boolean enforcementEnabled,
+            @Value("${sentinel.agent.retention:20000}") int capacity
+    ) {
+        this.store = store;
+        this.ingest = ingest;
+        this.expectedKey = expectedKey;
+        this.deploymentMode = deploymentMode;
+        this.enforcementEnabled = enforcementEnabled;
+        this.capacity = capacity;
     }
+
     @PostMapping("/events")
-    public Map<String, Object> ingest(@RequestHeader(name="X-Sentinel-Key", required=false) String key,
-                                      @Valid @RequestBody EventIngestRequest request) {
+    public Map<String, Object> ingest(
+            @RequestHeader(name="X-Sentinel-Key", required=false) String key,
+            @Valid @RequestBody EventIngestRequest request
+    ) {
         authorize(key);
         SecurityEvent event = ingest.accept(request);
-        return Map.of("accepted", true, "id", event.id());
+        return Map.of(
+                "accepted", true,
+                "id", event.id()
+        );
     }
+
     @GetMapping("/events")
-    public List<SecurityEvent> events(@RequestHeader(name="X-Sentinel-Key", required=false) String key,
-                                      @RequestParam(defaultValue="100") int limit) {
-        authorize(key); return store.latest(limit);
+    public List<SecurityEvent> events(
+            @RequestHeader(name="X-Sentinel-Key", required=false) String key,
+            @RequestParam(defaultValue="100") int limit
+    ) {
+        authorize(key);
+        return store.latest(limit);
     }
+
     @GetMapping("/stats")
     public Map<String, Object> stats(@RequestHeader(name="X-Sentinel-Key", required=false) String key) {
-        authorize(key); return Map.of("received", store.totalReceived(), "retained", store.retained(), "dropped", store.dropped(), "status", "operational", "since", Instant.now());
+        authorize(key);
+        return Map.of(
+                "received", store.totalReceived(),
+                "retained", store.retained(),
+                "dropped", store.dropped(),
+                "status",
+                "operational",
+                "since", Instant.now()
+        );
     }
+
     @GetMapping("/config")
     public Map<String,Object> config(@RequestHeader(name="X-Sentinel-Key", required=false) String key) {
-        authorize(key); return Map.of("deploymentMode",deploymentMode,"enforcementEnabled",enforcementEnabled,"capacity",capacity);
+        authorize(key);
+        return Map.of(
+                "deploymentMode",deploymentMode,
+                "enforcementEnabled",enforcementEnabled,
+                "capacity",capacity
+        );
     }
+
     private void authorize(String candidate) {
         boolean matches = candidate != null && MessageDigest.isEqual(expectedKey.getBytes(StandardCharsets.UTF_8), candidate.getBytes(StandardCharsets.UTF_8));
-        if (!matches) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Valid X-Sentinel-Key required");
+        if (!matches) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Valid X-Sentinel-Key required");
+        }
     }
 }
