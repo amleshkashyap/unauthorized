@@ -1,3 +1,27 @@
+## Dashboard
+
+### Authenticated Traffic Flowing In The Application
+<img width="800" height="500" alt="Screenshot 2026-12-20 025437" src="https://github.com/user-attachments/assets/fac33ae3-9b61-477c-b2a2-aba2f64564f2" />
+
+### Blocking A Source IP
+<img width="750" height="450" alt="Screenshot 2026-12-20 025601" src="https://github.com/user-attachments/assets/a91ed004-c84f-42a6-82cf-96dcd68ee824" />
+
+### Current Error
+<img width="1100" height="140" alt="Screenshot 2026-12-20 035217" src="https://github.com/user-attachments/assets/cc653454-f3fb-4ab2-a257-e5d986dcd564" />
+
+### Notes
+* You need to update the deployment setting to linux-nftables and enable deployment.
+* For any discussion on how to use or go through code walkthrough, contact me on [LinkedIn](https://www.linkedin.com/in/amleshkashyap) - don't ask me anything about the Desktop app version
+* Majority of the application has been generated with the help of LLM. The generated documentation should ideally be sufficient to setup the application. Basic Concepts -
+  - `sentinel-spring-boot-starter` module is a library that has to be used in another application - look at this application for example - [sample app](https://github.com/amleshkashyap/evals/blob/main/whoami/src/main/java/com/askable/whoami/config/SecurityConfiguration.java#L58)
+  - this library captures all authenticated requests only, extracts some data and makes an API call to another application `sentinel-agent` (which has to be run separately, typically running on port 9417).
+  - `sentinel-agent` receives the events from your spring application (eg, above `whoami` application) and stores the data in-memory (for now).
+  - `sentinel-desktop` is a desktop tool that has to be run as a separate process to read from `sentinel-agent` - it can be used for other tasks too as given in the images earlier
+  - currently, the decision engine to automatically block some IP address does nothing - you can implement your own logic. Future work involves building Deep Learning models as well as integrating another agentic system to detect malicious traffic.
+  - when being asked for password - use `local-dev-change-me`
+
+
+
 # Sentinel
 
 Sentinel is a small, deployment-aware security telemetry suite. The repository contains a remote agent, a Spring Security starter for in-process capture, a shared event model, and a JavaFX console. ML and blocking policy are extension points; the default decision is observe-only.
