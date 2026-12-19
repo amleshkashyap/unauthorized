@@ -23,7 +23,7 @@ public class AgentProcessingConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    EnforcementAdapter enforcementAdapter(
+    RuntimeEnforcementAdapter enforcementAdapter(
             @Value("${sentinel.deployment.mode:observe-only}") String mode,
             @Value("${sentinel.deployment.enforcement-enabled:false}") boolean enabled,
             @Value("${sentinel.deployment.webhook-url:}") String webhook,
@@ -31,35 +31,14 @@ public class AgentProcessingConfiguration {
             @Value("${sentinel.deployment.nftables.family:inet}") String family,
             @Value("${sentinel.deployment.nftables.table:sentinel}") String table,
             @Value("${sentinel.deployment.nftables.set:blocked_ips}") String set) {
-
-        EnforcementAdapter adapter = switch(mode) {
-            case "nginx-lua", "kubernetes-ingress", "docker-proxy" -> {
-                if(webhook == null || webhook.isBlank()) {
-                    if (enabled) {
-                        throw new IllegalStateException("SENTINEL_ENFORCEMENT_WEBHOOK is required when enforcement is enabled for mode " + mode);
-                    }
-                    yield new EnforcementAdapter() {
-                        public String deployment() {
-                            return mode;
-                        }
-                        public void apply(dev.sentinel.core.model.SecurityEvent event, Decision decision) {
-                            // apply
-                        }
-                    };
-                }
-                yield new WebhookEnforcementAdapter(mode, URI.create(webhook), token);
-            }
-            case "linux-nftables" -> new NftablesEnforcementAdapter(family, table, set);
-            case "observe-only" -> new EnforcementAdapter() {
-                public String deployment() {
-                    return "observe-only";
-                }
-                public void apply(dev.sentinel.core.model.SecurityEvent event,Decision decision) {
-                    // pass
-                }
-            };
-            default -> throw new IllegalArgumentException("Unknown Sentinel deployment mode: "+mode);
-        };
-        return new GuardedEnforcementAdapter(adapter, enabled);
+        return new RuntimeEnforcementAdapter(new RuntimeEnforcementAdapter.Settings(
+                mode,
+                enabled,
+                webhook,
+                token,
+                family,
+                table,
+                set
+        ));
     }
 }

@@ -16,6 +16,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public final class SentinelEventCaptureFilter extends OncePerRequestFilter {
     private final SentinelEventHandler handler;
     private final String deployment;
+    private static final System.Logger LOGGER = System.getLogger(SentinelEventCaptureFilter.class.getName());
+
 
     public SentinelEventCaptureFilter(SentinelEventHandler handler, String deployment) {
         this.handler = handler;
@@ -53,6 +55,11 @@ public final class SentinelEventCaptureFilter extends OncePerRequestFilter {
                 request.getRequestURI(),
                 deployment
         );
+
+        try { handler.handle(event); } catch (RuntimeException failure) {
+            LOGGER.log(System.Logger.Level.WARNING, "Failed to deliver Sentinel event {0}; application response is unaffected", event.id());
+            LOGGER.log(System.Logger.Level.DEBUG, "Sentinel event delivery failure", failure);
+        }
 
         try {
             handler.handle(event);

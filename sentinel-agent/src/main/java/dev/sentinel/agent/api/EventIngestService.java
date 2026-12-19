@@ -1,5 +1,6 @@
 package dev.sentinel.agent.api;
 
+import dev.sentinel.agent.config.RuntimeEnforcementAdapter;
 import dev.sentinel.agent.store.EventStore;
 import dev.sentinel.core.decision.DecisionEngine;
 import dev.sentinel.core.enforcement.EnforcementAdapter;
@@ -11,26 +12,23 @@ import org.springframework.beans.factory.annotation.Value;
 public class EventIngestService {
     private final EventStore store;
     private final DecisionEngine decisions;
-    private final EnforcementAdapter enforcement;
-    private final boolean enforcementEnabled;
+    private final RuntimeEnforcementAdapter enforcement;
+
     public EventIngestService(
             EventStore store,
             DecisionEngine decisions,
-            EnforcementAdapter enforcement,
-            @Value("${sentinel.deployment.enforcement-enabled:false}") boolean enforcementEnabled
+            RuntimeEnforcementAdapter enforcement
     ) {
         this.store = store;
         this.decisions = decisions;
         this.enforcement = enforcement;
-        this.enforcementEnabled = enforcementEnabled;
     }
+
     public SecurityEvent accept(EventIngestRequest request) {
         SecurityEvent event = request.toEvent();
         store.append(event);
         var decision = decisions.decide(event);
-        if (enforcementEnabled) {
-            enforcement.apply(event,decision);
-        }
+        enforcement.apply(event,decision);
         return event;
     }
 }

@@ -82,6 +82,9 @@ public class SentinelAutoConfiguration {
             EnforcementAdapter adapter,
             SentinelProperties props
     ) {
+        if(props.getAgentUrl() != null && !props.getAgentUrl().isBlank()) {
+            return new AgentApiEventHandler(props.getAgentUrl(), props.getAgentApiKey());
+        }
         return event -> {
             var decision = engine.decide(event);
             if (props.isEnforcementEnabled()) {

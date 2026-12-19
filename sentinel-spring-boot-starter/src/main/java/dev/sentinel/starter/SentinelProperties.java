@@ -10,6 +10,8 @@ public class SentinelProperties {
     private boolean enforcementEnabled = false;
     private String webhookUrl = "";
     private String webhookToken = "";
+    private String agentUrl = "";
+    private String agentApiKey = "";
     private String nftFamily = "inet";
     String nftTable = "sentinel";
     String nftSet = "blocked_ips";
@@ -60,6 +62,22 @@ public class SentinelProperties {
 
     public void setWebhookToken(String value) {
         webhookToken = value;
+    }
+
+    public String getAgentUrl() {
+        return agentUrl;
+    }
+
+    public void setAgentUrl(String value) {
+        agentUrl = value;
+    }
+
+    public String getAgentApiKey() {
+        return agentApiKey;
+    }
+
+    public void setAgentApiKey(String value) {
+        agentApiKey = value;
     }
 
     public String getNftFamily() {
